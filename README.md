@@ -6,6 +6,8 @@
 
 <p align="center">
   <a href="https://abouhilalbadr.github.io/tea-and-crosshairs-website/"><b>abouhilalbadr.github.io/tea-and-crosshairs-website</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/abouhilalbadr/tea-and-crosshairs-website/releases/latest"><b>Download for Windows</b></a>
 </p>
 
 <p align="center">
@@ -35,7 +37,14 @@ Every picture and video here is taken from the running game.
 4. **A contract in four steps**, with one whole contract on the Harbor Docks, uncut (1 min 32 s)
 5. **The odd surprises**: the pigeon, the coin, the hat, the sausages
 6. **Under the calm**: ballistics, sound, glint, glass and metal, difficulties, controls
-7. **Get the game**: Windows 10 and 11, version 1.1.0. Not open for download yet
+7. **Get the game**: the download button for Windows 10 and 11, with three lines on how to install it
+
+## The download
+
+The game itself is not in this repository's files. The installer is on the
+[releases page](https://github.com/abouhilalbadr/tea-and-crosshairs-website/releases/latest) as
+`TeaAndCrosshairs-Setup.zip` (246 MB), and the page's button always points at the latest release. To publish a new
+version: make a new release with a zip of the same name, and change the version number in `index.html`.
 
 ## What is in this repository
 
