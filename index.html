@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tea &amp; Crosshairs: a cozy sniper game</title>
+<meta name="description" content="Pour a cup and take your time. Watch a small town through your scope, wait for the still moment, and take one calm shot. A cozy, low-poly sniper game for Windows.">
+<meta property="og:title" content="Tea &amp; Crosshairs: a cozy sniper game">
+<meta property="og:description" content="Watch a small town through your scope, wait for the still moment, and take one calm shot.">
+<meta property="og:image" content="https://abouhilalbadr.github.io/tea-and-crosshairs-website/img/hero_L02_MarketSquare.jpg">
+<meta property="og:url" content="https://abouhilalbadr.github.io/tea-and-crosshairs-website/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://abouhilalbadr.github.io/tea-and-crosshairs-website/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico">
+<style>
+  @font-face { font-family: "Fredoka"; src: url("fonts/Fredoka-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url("fonts/Nunito-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Nunito"; src: url("fonts/Nunito-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+  :root {
+    --paper: #F3E6D0;        /* page */
+    --cream: #FFF6E8;        /* cards */
+    --cocoa: #4A3326;        /* text, rim */
+    --cocoa-soft: #75594A;   /* quieter text */
+    --honey: #E3A04F;        /* tea */
+    --glint: #F2C27E;
+    --terracotta: #E07B39;   /* the ampersand */
+    --terracotta-ink: #A9521C; /* terracotta dark enough for small text */
+    --line: rgba(74, 51, 38, .16);
+    --shadow: 0 14px 40px rgba(74, 51, 38, .16);
+    --radius: 20px;
+    --title: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif;
+    --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--paper); color: var(--cocoa); font: 400 17px/1.62 var(--body); -webkit-font-smoothing: antialiased; }
+  img, video { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  h1, h2, h3 { font-family: var(--title); font-weight: 600; line-height: 1.12; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.7rem); }
+  h3 { font-size: 1.32rem; }
+  p { margin: 0; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  .label { font: 700 .78rem/1.3 var(--body); letter-spacing: .13em; text-transform: uppercase; color: var(--terracotta-ink); }
+  .lede { font-size: 1.12rem; color: var(--cocoa-soft); max-width: 62ch; }
+
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 20; background: rgba(243, 230, 208, .93); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; gap: 22px; height: 68px; }
+  .bar .logo img { height: 40px; width: auto; }
+  .bar nav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-weight: 700; font-size: .96rem; }
+  .bar nav a { text-decoration: none; }
+  .bar nav a:not(.button):hover { color: var(--terracotta-ink); }
+
+  .button { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: var(--cocoa); color: var(--cream);
+            font: 700 1rem/1 var(--body); text-decoration: none; border: 2px solid var(--cocoa); transition: transform .15s ease, background .15s ease; }
+  .button:hover { background: #5d4132; transform: translateY(-1px); }
+  .button.quiet { background: transparent; color: var(--cocoa); }
+  .button.quiet:hover { background: rgba(74, 51, 38, .08); }
+  .button.small { padding: 9px 16px; font-size: .92rem; }
+  .button:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 3px; }
+  .play { width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
+
+  /* Hero: the game's picture, with a card where the game keeps its own (bottom left) */
+  .hero { position: relative; }
+  .hero > img { width: 100%; height: min(82vh, 780px); min-height: 480px; object-fit: cover; object-position: 50% 42%; }
+  .hero .card { position: absolute; left: max(20px, calc((100vw - 1120px) / 2 + 20px)); bottom: 44px; width: min(520px, calc(100% - 40px));
+                background: var(--cream); border-radius: 26px; padding: 30px 32px 28px; box-shadow: var(--shadow); }
+  .hero h1 { font-size: clamp(2.1rem, 1.3rem + 3vw, 3.3rem); margin: 10px 0 14px; }
+  .hero h1 span { color: var(--terracotta); }
+  .hero p { color: var(--cocoa-soft); }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .hero .facts { margin-top: 18px; font-size: .9rem; color: var(--cocoa-soft); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+  .hero .facts span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--honey); margin-right: 8px; vertical-align: 2px; }
+
+  section { padding: 84px 0; }
+  section > .wrap > header { display: grid; gap: 12px; margin-bottom: 38px; }
+
+  /* The divider is a reticle's line of mil-dots, with the cup where the crosshair meets */
+  .mils { display: flex; align-items: center; gap: 18px; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .mils::before, .mils::after { content: ""; flex: 1; height: 9px;
+    background: radial-gradient(circle, var(--cocoa) 0 3px, transparent 3.5px) center / 34px 9px repeat-x, linear-gradient(var(--cocoa), var(--cocoa)) center / 100% 1.5px no-repeat; opacity: .5; }
+  .mils img { width: 34px; height: 34px; }
+
+  .frame { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #2b1f18; }
+  .frame video { width: 100%; aspect-ratio: 16 / 9; }
+  .under { margin-top: 14px; font-size: .95rem; color: var(--cocoa-soft); }
+
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .note { background: var(--cream); border-radius: var(--radius); padding: 26px 26px 28px; }
+  .note h3 { margin-bottom: 10px; }
+  .note p { color: var(--cocoa-soft); }
+
+  /* The eight places, each written the way the game's dossier writes it */
+  .places { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  .place { background: var(--cream); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+  .place img, .shots img, .steps img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; cursor: zoom-in; }
+  .place .text { padding: 22px 26px 26px; display: grid; gap: 8px; }
+  .place .where { color: var(--cocoa-soft); font-size: .97rem; }
+  .place blockquote { margin: 8px 0 0; padding-left: 16px; border-left: 3px solid var(--honey); font-style: italic; color: var(--cocoa); }
+  .place blockquote footer { font-style: normal; font-weight: 700; font-size: .88rem; color: var(--cocoa-soft); margin-top: 6px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; list-style: none; padding: 0; margin: 0 0 44px; }
+  .steps li { counter-increment: step; display: grid; gap: 12px; align-content: start; }
+  .steps img { border-radius: 14px; box-shadow: 0 8px 22px rgba(74, 51, 38, .14); }
+  .steps h3::before { content: counter(step); display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border-radius: 50%;
+                      border: 3px solid var(--cocoa); background: var(--honey); font-size: .95rem; vertical-align: 2px; }
+  .steps p { color: var(--cocoa-soft); font-size: .98rem; }
+
+  .band { background: var(--cocoa); color: var(--cream); }
+  .band .label { color: var(--glint); }
+  .band .lede { color: rgba(255, 246, 232, .82); }
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .shots figure { margin: 0; }
+  .shots img { border-radius: 16px; }
+  .shots figcaption { margin-top: 10px; color: rgba(255, 246, 232, .86); font-size: .98rem; }
+  .shots figcaption b { font-family: var(--title); font-weight: 600; font-size: 1.08rem; color: var(--cream); margin-right: 6px; }
+  .promise { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .promise span { border: 1.5px solid rgba(255, 246, 232, .4); border-radius: 999px; padding: 7px 16px; font-size: .92rem; }
+
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; align-items: center; }
+  .split img { border-radius: var(--radius); box-shadow: var(--shadow); cursor: zoom-in; }
+  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .list li { padding-left: 30px; position: relative; }
+  .list li::before { content: ""; position: absolute; left: 0; top: .42em; width: 15px; height: 15px; border-radius: 50%; border: 3px solid var(--cocoa); background: var(--honey); }
+  .list b { font-weight: 700; }
+
+  .get { text-align: center; }
+  .get .box { background: var(--cream); border-radius: 30px; padding: 48px 28px 44px; box-shadow: var(--shadow); display: grid; gap: 18px; justify-items: center; }
+  .get img { width: 230px; }
+  .get dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; margin: 6px 0 4px; }
+  .get dt { font: 700 .74rem/1.3 var(--body); letter-spacing: .13em; text-transform: uppercase; color: var(--terracotta-ink); }
+  .get dd { margin: 2px 0 0; font-weight: 700; }
+  .draft { font-size: .92rem; color: var(--cocoa-soft); border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 16px; max-width: 52ch; }
+
+  footer.end { padding: 40px 0 56px; font-size: .92rem; color: var(--cocoa-soft); }
+  footer.end .wrap { display: grid; gap: 10px; }
+  footer.end a { text-underline-offset: 3px; }
+
+  dialog.viewer { border: 0; padding: 0; background: transparent; max-width: min(96vw, 1500px); }
+  dialog.viewer::backdrop { background: rgba(43, 31, 24, .86); }
+  dialog.viewer img { border-radius: 14px; max-height: 90vh; width: auto; cursor: zoom-out; }
+
+  @media (max-width: 900px) {
+    .three, .places, .split { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, 1fr); }
+    .bar nav a:not(.button) { display: none; }
+    section { padding: 60px 0; }
+  }
+  @media (max-width: 640px) {
+    .hero > img { height: 46vh; min-height: 280px; max-height: 440px; }
+    .hero .card { position: relative; left: auto; bottom: auto; width: auto; margin: -36px 16px 0; padding: 24px 22px; }
+    .shots, .steps { grid-template-columns: 1fr; }
+    .bar .logo img { height: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Tea &amp; Crosshairs, back to the top"><img src="img/logo.svg" alt="Tea &amp; Crosshairs" width="172" height="40"></a>
+    <nav aria-label="On this page">
+      <a href="#trailer">Trailer</a>
+      <a href="#town">The town</a>
+      <a href="#contract">A contract</a>
+      <a href="#surprises">Odd surprises</a>
+      <a class="button small" href="#get">Get the game</a>
+    </nav>
+  </div>
+</div>
+
+<main id="top">
+
+  <div class="hero">
+    <img src="img/hero_L02_MarketSquare_big.jpg" alt="The Market Square seen from a rooftop: a fountain, benches, market stalls and people going about their morning" width="2400" height="1350" fetchpriority="high">
+    <div class="card">
+      <span class="label">A cozy sniper game for Windows</span>
+      <h1>Pour a cup<span>.</span> Take your time<span>.</span></h1>
+      <p>Watch a small town through your scope, wait for the still moment, and take one calm shot. Nothing ever fails here: if he gets away, the town settles and his day starts again.</p>
+      <div class="actions">
+        <a class="button" href="#trailer"><span class="play" aria-hidden="true"></span>Watch the trailer</a>
+        <a class="button quiet" href="#get">Get the game</a>
+      </div>
+      <div class="facts"><span>Eight chapters, one a day</span><span>A new contract every day after</span></div>
+    </div>
+  </div>
+
+  <section id="trailer">
+    <div class="wrap">
+      <header>
+        <span class="label">The trailer</span>
+        <h2>A quiet town. One name. One calm shot.</h2>
+      </header>
+      <div class="frame">
+        <video controls preload="none" playsinline poster="img/hero_L05_MountainPass.jpg" width="1920" height="1080">
+          <source src="video/trailer.mp4" type="video/mp4">
+          Your browser cannot play this video. <a href="video/trailer.mp4">Open the trailer file</a>.
+        </video>
+      </div>
+      <p class="under">1 minute 14 seconds. Every picture on this page, moving or still, is taken from the running game.</p>
+    </div>
+  </section>
+
+  <div class="mils" aria-hidden="true"><img src="img/symbol.svg" alt=""></div>
+
+  <section id="game">
+    <div class="wrap">
+      <header>
+        <span class="label">What kind of game</span>
+        <h2>A sniper game with nothing to lose</h2>
+        <p class="lede">It is made for a short while each day, with something warm to drink. It is a game to play, not to win.</p>
+      </header>
+      <div class="three">
+        <div class="note"><h3>Nothing ever fails</h3><p>Miss, and people run for the doorways. Stay quiet and the street settles, he steps back out, and his routine begins again. There is no game over, and on the calm settings no clock.</p></div>
+        <div class="note"><h3>A town that goes about its day</h3><p>People walk their rounds, stop for a word, sit down on a bench, check the time. They hear a shot when the sound reaches them, look, run, and come back when it is quiet.</p></div>
+        <div class="note"><h3>A little every day</h3><p>One new chapter opens each day. After the story, there is a daily contract in a place you know, with a different target every time, and a safehouse to come back to.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mils" aria-hidden="true"><img src="img/symbol.svg" alt=""></div>
+
+  <section id="town">
+    <div class="wrap">
+      <header>
+        <span class="label">Eight chapters</span>
+        <h2>Eight places, and what Mara tells you about each</h2>
+        <p class="lede">Every contract opens with a dossier: where, when, who, and the one thing that gives him away.</p>
+      </header>
+      <div class="places">
+
+        <article class="place">
+          <img data-zoom src="img/hero_L01_RooftopTraining.jpg" alt="A long golden street between pastel houses, seen from a rooftop" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 1</span><h3>Rooftop Training</h3>
+            <p class="where">A closed-off city street · Golden hour</p>
+            <blockquote>“Welcome to the range. Three short exercises: still dummies, moving dummies, then a little exam on a real-looking street. Take your time; nothing here can go wrong.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+        <article class="place">
+          <img data-zoom src="img/hero_L02_MarketSquare.jpg" alt="The Market Square with its fountain, benches and stalls" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 2</span><h3>Market Square</h3>
+            <p class="where">A busy morning market · Morning</p>
+            <blockquote>“The Broker's courier collects a package here every morning. Plenty of green jackets in this crowd, so tag him with the binoculars before you commit. Wait until he sits at the fountain.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+        <article class="place">
+          <img data-zoom src="img/hero_L03_HarborDocks.jpg" alt="The Harbor Docks: a cargo ship at the quay, cranes, containers and dock workers" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 3</span><h3>Harbor Docks</h3>
+            <p class="where">A working harbour · Bright afternoon, a sea breeze</p>
+            <blockquote>“Brandt runs the Broker's shipments. Two guards on the docks, one by the crane: don't keep your scope on them, they'll catch the glint. The sea wind gusts, so watch the flags.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+        <article class="place">
+          <img data-zoom src="img/hero_L04_GrandHotel.jpg" alt="The Grand Hotel at dusk, its terrace and the avenue in front of it" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 4</span><h3>Grand Hotel</h3>
+            <p class="where">An evening reception at the Grand Hotel · Evening</p>
+            <blockquote>“Lane raises a glass at half past. When the room applauds, nobody hears much else. The windows will spoil a first shot, so either wait for the terrace or make the second one count.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+        <article class="place">
+          <img data-zoom src="img/hero_L05_MountainPass.jpg" alt="The Mountain Pass: a road climbing in hairpins from a river valley towards snowy peaks" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 5</span><h3>Mountain Pass</h3>
+            <p class="where">A mountain road above the valley · Clear afternoon</p>
+            <blockquote>“Moreau moves the Broker's money by road. His convoy stops at the police checkpoint every time; he can't help stepping out for a smoke. Shoot a tyre and they'll stop anywhere, but everyone will know.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+        <article class="place">
+          <img data-zoom src="img/hero_L06_RainDistrict.jpg" alt="The Rain District at night: dark blocks with lit windows along a canal" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 6</span><h3>Rain District</h3>
+            <p class="where">A neon street by the canal · Night, in a storm</p>
+            <blockquote>“The Informant sells the Broker's names. Two yellow umbrellas on that street tonight; ours limps. Wait for the lightning, count a breath, and the thunder will do the rest.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+        <article class="place">
+          <img data-zoom src="img/hero_L07_EmbassyGala_close.jpg" alt="The Embassy Gala: a garden party at sunset, guests on the lawn around a gazebo" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 7</span><h3>Embassy Gala</h3>
+            <p class="where">A garden party at an embassy · Sunset</p>
+            <blockquote>“The Dealer brought a double tonight: same tuxedo, same walk. The real one takes the case from the woman in red at the gazebo. Drop one and the other runs, so choose who goes first.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+        <article class="place">
+          <img data-zoom src="img/hero_L08_TheDam_high.jpg" alt="The Dam at dusk: a long wall holding a lake above a canyon" loading="lazy" width="1280" height="720">
+          <div class="text">
+            <span class="label">Chapter 8</span><h3>The Dam</h3>
+            <p class="where">A hydro dam above a canyon · Dusk</p>
+            <blockquote>“The Broker himself, at last. He walks the dam to his helicopter and back while it refuels, and stops in the middle for the view; he always does. The wind blows one way over the dam and the other down the canyon. Wait for a gap between his guards.”<footer>Mara</footer></blockquote>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="mils" aria-hidden="true"><img src="img/symbol.svg" alt=""></div>
+
+  <section id="contract">
+    <div class="wrap">
+      <header>
+        <span class="label">A contract</span>
+        <h2>From the dossier to the journal</h2>
+      </header>
+      <ol class="steps">
+        <li><img data-zoom src="img/moment_dossier.jpg" alt="The dossier card for Foreman Brandt over a view of the docks" loading="lazy" width="1280" height="720"><h3>The dossier</h3><p>Who he is, what he wears, where he stops and for how long. Choose Calm, Normal or Focus.</p></li>
+        <li><img data-zoom src="img/moment_curiosity.jpg" alt="The view through the scope down a street, with a note that a curiosity was spotted" loading="lazy" width="1280" height="720"><h3>Watch</h3><p>Find him among the others and learn his round. Look around while you wait: the town hides small curiosities.</p></li>
+        <li><img data-zoom src="img/moment_bulletcam.jpg" alt="The view riding along with the bullet over the docks" loading="lazy" width="1280" height="720"><h3>One calm shot</h3><p>Hold your breath, allow for the drop and the wind. On a long shot, the view rides with the bullet.</p></li>
+        <li><img data-zoom src="img/moment_book.jpg" alt="The journal open in the safehouse, a page for the contract and a page for a curiosity" loading="lazy" width="1280" height="720"><h3>The journal</h3><p>Back at the safehouse, the contract becomes a page, next to whatever you happened to spot on the way.</p></li>
+      </ol>
+      <div class="frame">
+        <video controls preload="none" playsinline poster="img/hero_L03_HarborDocks.jpg" width="1920" height="1080">
+          <source src="video/gameplay.mp4" type="video/mp4">
+          Your browser cannot play this video. <a href="video/gameplay.mp4">Open the video file</a>.
+        </video>
+      </div>
+      <p class="under">One whole contract on the Harbor Docks, uncut, with the game's own sound: 1 minute 32 seconds.</p>
+    </div>
+  </section>
+
+  <section id="surprises" class="band">
+    <div class="wrap">
+      <header>
+        <span class="label">About one contract in five</span>
+        <h2>And the odd surprise</h2>
+        <p class="lede">Now and then something silly gets in the way. It never costs you anything.</p>
+      </header>
+      <div class="shots">
+        <figure><img data-zoom src="img/moment_pigeon.jpg" alt="A pigeon flapping in front of the bullet above the fountain" loading="lazy" width="1280" height="720"><figcaption><b>The pigeon</b>flies into a perfect shot, loses one tail feather, and leaves with an indignant coo.</figcaption></figure>
+        <figure><img data-zoom src="img/moment_luckyduck.jpg" alt="A man crouching to pick up a coin by the fountain" loading="lazy" width="1280" height="720"><figcaption><b>Lucky duck</b>He spots a coin and bends down for it, just as the bullet goes over his back.</figcaption></figure>
+        <figure><img data-zoom src="img/moment_hatchase.jpg" alt="A dock worker running after an orange hard hat rolling along the quay" loading="lazy" width="1280" height="720"><figcaption><b>The hat chase</b>A near miss takes his hat instead. He runs after it, puts it back on, and returns to his spot.</figcaption></figure>
+        <figure><img data-zoom src="img/moment_dog.jpg" alt="A dog trotting across the square with a string of sausages, a man running after it" loading="lazy" width="1280" height="720"><figcaption><b>The sausages</b>get away across the square, with someone in pursuit. It has nothing to do with you.</figcaption></figure>
+      </div>
+      <div class="promise"><span>The round goes back in the magazine</span><span>Nobody in the street notices</span><span>No animal is ever hurt</span><span>A switch in Settings turns them off</span></div>
+    </div>
+  </section>
+
+  <section id="details">
+    <div class="wrap split">
+      <div>
+        <header style="display:grid;gap:12px;margin-bottom:26px">
+          <span class="label">Under the calm</span>
+          <h2>It is still a proper shot</h2>
+        </header>
+        <ul class="list">
+          <li><b>Real ballistics.</b> Bullet drop, drag, and wind that gusts; a mil-dot scope to measure with, and a breath to hold.</li>
+          <li><b>Sound takes its time.</b> At 400 metres the street hears the shot more than a second after you fire.</li>
+          <li><b>Guards can catch your glint.</b> Keep the scope on them too long and they notice.</li>
+          <li><b>Glass and metal matter.</b> A window spoils a first shot and breaks; a car's body stops a bullet, its windows do not.</li>
+          <li><b>Three ways to play.</b> Calm, Normal, and Focus, which adds a clock for the days you want one.</li>
+          <li><b>Mouse and keyboard, or a controller.</b> The dossier shows the buttons for whatever is in your hands.</li>
+        </ul>
+      </div>
+      <img data-zoom src="img/moment_checkpoint.jpg" alt="The checkpoint on the Mountain Pass: a man in sunglasses standing beside a dark car, smoking" loading="lazy" width="1280" height="720">
+    </div>
+  </section>
+
+  <div class="mils" aria-hidden="true"><img src="img/symbol.svg" alt=""></div>
+
+  <section id="get" class="get">
+    <div class="wrap">
+      <div class="box">
+        <img src="img/logo-stacked.svg" alt="Tea &amp; Crosshairs" width="230" height="200">
+        <h2>Get the game</h2>
+        <dl>
+          <div><dt>For</dt><dd>Windows 10 and 11, 64-bit</dd></div>
+          <div><dt>Version</dt><dd>1.1.0</dd></div>
+          <div><dt>Installer</dt><dd>246 MB</dd></div>
+        </dl>
+        <p class="draft">Not open for download yet.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="end">
+  <div class="wrap">
+    <p>People: Quaternius character models (CC0). Cars and boats: Kenney (CC0). Trailer music: “First Light Particles” by Yoiyami (CC0). Type: Fredoka and Nunito (SIL Open Font License). The buildings, props, scenery and logo were made for this game.</p>
+    <p>© 2026 Tea &amp; Crosshairs. All rights reserved.</p>
+  </div>
+</footer>
+
+<dialog class="viewer" aria-label="Picture, enlarged"><img alt=""></dialog>
+<script>
+  // Any picture marked data-zoom opens larger; a click or Esc closes it.
+  (function () {
+    var viewer = document.querySelector('dialog.viewer');
+    if (!viewer || !viewer.showModal) return;
+    var big = viewer.querySelector('img');
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest('img[data-zoom]');
+      if (img) { big.src = img.currentSrc || img.src; big.alt = img.alt; viewer.showModal(); }
+      else if (viewer.open && (e.target === viewer || e.target === big)) viewer.close();
+    });
+  })();
+</script>
+</body>
+</html>
